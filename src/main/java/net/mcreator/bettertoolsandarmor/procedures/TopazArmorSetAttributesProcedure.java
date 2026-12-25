@@ -3,7 +3,7 @@ package net.mcreator.bettertoolsandarmor.procedures;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.TickEvent;
 
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.item.ItemStack;
@@ -22,8 +22,10 @@ import java.util.UUID;
 @Mod.EventBusSubscriber
 public class TopazArmorSetAttributesProcedure {
 	@SubscribeEvent
-	public static void onEntityTick(LivingEvent.LivingTickEvent event) {
-		execute(event, event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), event.getEntity());
+	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+		if (event.phase == TickEvent.Phase.END) {
+			execute(event, event.player.level(), event.player.getX(), event.player.getY(), event.player.getZ(), event.player);
+		}
 	}
 
 	public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
@@ -36,53 +38,51 @@ public class TopazArmorSetAttributesProcedure {
 		double armor_pieces = 0;
 		double chance = 0;
 		boolean crystallite_worn = false;
-		if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(BetterToolsModAttributes.LIGHTNINGTHORNSCHANCE.get()) != null) {
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_BOOTS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_BOOTS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite_worn = true;
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_BOOTS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_BOOTS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite_worn = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_LEGGINGS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_LEGGINGS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite_worn = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_CHESTPLATE.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_CHESTPLATE.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite_worn = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_HELMET.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_HELMET.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite_worn = true;
+		}
+		if (armor_pieces == 4) {
+			chance = chance + (crystallite_worn ? 0.08 : 0.04);
+		}
+		if (IsInThunderstormProcedure.execute(world, x, y, z, entity)) {
+			chance = chance * (crystallite_worn ? 1.5 : 2);
+		}
+		((LivingEntity) entity).getAttribute(BetterToolsModAttributes.LIGHTNINGTHORNSCHANCE.get()).removeModifier((new AttributeModifier(UUID.fromString("d4a038c6-ffd6-4204-9729-a3487cbd49b2"), "", 0, AttributeModifier.Operation.ADDITION)));
+		if (chance > 0) {
+			if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null) {
+				chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
 			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_LEGGINGS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_LEGGINGS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite_worn = true;
-			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_CHESTPLATE.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_CHESTPLATE.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite_worn = true;
-			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.TOPAZ_HELMET.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_TOPAZ_HELMET.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite_worn = true;
-			}
-			if (armor_pieces == 4) {
-				chance = chance + (crystallite_worn ? 0.08 : 0.04);
-			}
-			if (IsInThunderstormProcedure.execute(world, x, y, z, entity)) {
-				chance = chance * (crystallite_worn ? 1.5 : 2);
-			}
-			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.LIGHTNINGTHORNSCHANCE.get()).removeModifier((new AttributeModifier(UUID.fromString("d4a038c6-ffd6-4204-9729-a3487cbd49b2"), "", 0, AttributeModifier.Operation.ADDITION)));
-			if (chance > 0) {
-				if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null) {
-					chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
-				}
-				((LivingEntity) entity).getAttribute(BetterToolsModAttributes.LIGHTNINGTHORNSCHANCE.get())
-						.addTransientModifier((new AttributeModifier(UUID.fromString("d4a038c6-ffd6-4204-9729-a3487cbd49b2"), "topaz_armor", chance, AttributeModifier.Operation.ADDITION)));
-			}
+			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.LIGHTNINGTHORNSCHANCE.get())
+					.addTransientModifier((new AttributeModifier(UUID.fromString("d4a038c6-ffd6-4204-9729-a3487cbd49b2"), "topaz_armor", chance, AttributeModifier.Operation.ADDITION)));
 		}
 	}
 }

@@ -5,7 +5,7 @@ import top.theillusivec4.curios.api.CuriosApi;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.Event;
-import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.event.TickEvent;
 
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.item.ItemStack;
@@ -24,8 +24,10 @@ import java.util.UUID;
 @Mod.EventBusSubscriber
 public class SapphireArmorSetAttributesProcedure {
 	@SubscribeEvent
-	public static void onEntityTick(LivingEvent.LivingTickEvent event) {
-		execute(event, event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ(), event.getEntity());
+	public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+		if (event.phase == TickEvent.Phase.END) {
+			execute(event, event.player.level(), event.player.getX(), event.player.getY(), event.player.getZ(), event.player);
+		}
 	}
 
 	public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
@@ -39,61 +41,59 @@ public class SapphireArmorSetAttributesProcedure {
 		double time = 0;
 		double chance = 0;
 		boolean crystallite = false;
-		if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSCHANCE.get()) != null) {
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_BOOTS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_BOOTS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite = true;
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_BOOTS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_BOOTS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_LEGGINGS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_LEGGINGS.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_CHESTPLATE.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_CHESTPLATE.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite = true;
+		}
+		if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_HELMET.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.04;
+		} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_HELMET.get()) {
+			armor_pieces = armor_pieces + 1;
+			chance = chance + 0.08;
+			crystallite = true;
+		}
+		time = crystallite ? 200 : 100;
+		if (armor_pieces == 4) {
+			chance = chance + (crystallite ? 0.08 : 0.04);
+		}
+		if (IsInColdBiomeProcedure.execute(world, x, y, z)) {
+			chance = chance * (crystallite ? 1.5 : 2);
+			time = time * (crystallite ? 1.5 : 2);
+		}
+		((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSCHANCE.get()).removeModifier((new AttributeModifier(UUID.fromString("82308c34-6d1f-4840-8210-7f51700096a0"), "", 0, AttributeModifier.Operation.ADDITION)));
+		((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSTIME.get()).removeModifier((new AttributeModifier(UUID.fromString("9c6f8f03-e0c3-4602-850b-aa4f0bb7e509"), "", 0, AttributeModifier.Operation.ADDITION)));
+		if (chance > 0) {
+			if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null) {
+				chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
 			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_LEGGINGS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.LEGS) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_LEGGINGS.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite = true;
+			if (entity instanceof LivingEntity lv ? CuriosApi.getCuriosHelper().findEquippedCurio(BetterToolsModItems.ICY_BRACELET.get(), lv).isPresent() : false) {
+				chance = chance + 0.1;
 			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_CHESTPLATE.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.CHEST) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_CHESTPLATE.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite = true;
-			}
-			if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.SAPPHIRE_HELMET.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.04;
-			} else if ((entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.HEAD) : ItemStack.EMPTY).getItem() == BetterToolsModItems.CRYSTALLITE_ARMOR_SAPPHIRE_HELMET.get()) {
-				armor_pieces = armor_pieces + 1;
-				chance = chance + 0.08;
-				crystallite = true;
-			}
-			time = crystallite ? 200 : 100;
-			if (armor_pieces == 4) {
-				chance = chance + (crystallite ? 0.08 : 0.04);
-			}
-			if (IsInColdBiomeProcedure.execute(world, x, y, z)) {
-				chance = chance * (crystallite ? 1.5 : 2);
-				time = time * (crystallite ? 1.5 : 2);
-			}
-			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSCHANCE.get()).removeModifier((new AttributeModifier(UUID.fromString("82308c34-6d1f-4840-8210-7f51700096a0"), "", 0, AttributeModifier.Operation.ADDITION)));
-			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSTIME.get()).removeModifier((new AttributeModifier(UUID.fromString("9c6f8f03-e0c3-4602-850b-aa4f0bb7e509"), "", 0, AttributeModifier.Operation.ADDITION)));
-			if (chance > 0) {
-				if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null) {
-					chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
-				}
-				if (entity instanceof LivingEntity lv ? CuriosApi.getCuriosHelper().findEquippedCurio(BetterToolsModItems.ICY_BRACELET.get(), lv).isPresent() : false) {
-					chance = chance + 0.1;
-				}
-				((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSCHANCE.get())
-						.addTransientModifier((new AttributeModifier(UUID.fromString("82308c34-6d1f-4840-8210-7f51700096a0"), "sapphire_armor", chance, AttributeModifier.Operation.ADDITION)));
-				((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSTIME.get())
-						.addTransientModifier((new AttributeModifier(UUID.fromString("9c6f8f03-e0c3-4602-850b-aa4f0bb7e509"), "sapphire_armor", time, AttributeModifier.Operation.ADDITION)));
-			}
+			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSCHANCE.get())
+					.addTransientModifier((new AttributeModifier(UUID.fromString("82308c34-6d1f-4840-8210-7f51700096a0"), "sapphire_armor", chance, AttributeModifier.Operation.ADDITION)));
+			((LivingEntity) entity).getAttribute(BetterToolsModAttributes.FREEZETHORNSTIME.get())
+					.addTransientModifier((new AttributeModifier(UUID.fromString("9c6f8f03-e0c3-4602-850b-aa4f0bb7e509"), "sapphire_armor", time, AttributeModifier.Operation.ADDITION)));
 		}
 	}
 }

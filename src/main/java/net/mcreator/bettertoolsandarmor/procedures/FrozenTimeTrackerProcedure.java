@@ -26,10 +26,12 @@ public class FrozenTimeTrackerProcedure {
 	private static void execute(@Nullable Event event, Entity entity) {
 		if (entity == null)
 			return;
-		if (entity instanceof LivingEntity _livEnt0 && _livEnt0.hasEffect(BetterToolsModMobEffects.FROZEN.get())) {
-			entity.getPersistentData().putDouble("frozen_ticks", (entity.getPersistentData().getDouble("frozen_ticks") + 1));
-		} else {
-			entity.getPersistentData().putDouble("frozen_ticks", 0);
+		if (entity instanceof LivingEntity) {
+			if (entity instanceof LivingEntity _livEnt1 && _livEnt1.hasEffect(BetterToolsModMobEffects.FROZEN.get())) {
+				entity.getPersistentData().putDouble("frozen_ticks", (entity.getPersistentData().getDouble("frozen_ticks") + 1));
+			} else if (entity.getPersistentData().getDouble("frozen_ticks") != 0) {
+				entity.getPersistentData().putDouble("frozen_ticks", 0);
+			}
 		}
 	}
 }

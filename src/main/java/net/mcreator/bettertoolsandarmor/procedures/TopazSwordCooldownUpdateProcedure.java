@@ -5,6 +5,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.event.entity.living.LivingEvent;
 
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 
 import javax.annotation.Nullable;
@@ -23,6 +24,8 @@ public class TopazSwordCooldownUpdateProcedure {
 	private static void execute(@Nullable Event event, Entity entity) {
 		if (entity == null)
 			return;
-		entity.getPersistentData().putBoolean("can_electric_chain", true);
+		if (entity instanceof LivingEntity && !entity.getPersistentData().getBoolean("can_electric_chain")) {
+			entity.getPersistentData().putBoolean("can_electric_chain", true);
+		}
 	}
 }
