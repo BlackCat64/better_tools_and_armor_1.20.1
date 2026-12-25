@@ -1,1 +1,27 @@
 * text eol=lf
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+
+# Audio
+*.ogg binary
+*.wav binary
+*.mp3 binary
+
+# Archives and compiled files
+*.jar binary
+*.zip binary
+*.class binary
+
+# Fonts
+*.ttf binary
+*.otf binary
+
+# Minecraft binary data
+*.nbt binary
+*.mcstructure binary
