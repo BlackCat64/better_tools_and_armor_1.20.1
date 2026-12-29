@@ -51,14 +51,16 @@ public class FreezingWeaponsSetAttributesProcedure {
 			if (entity instanceof LivingEntity lv ? CuriosApi.getCuriosHelper().findEquippedCurio(BetterToolsModItems.ICY_BRACELET.get(), lv).isPresent() : false) {
 				chance = chance + 0.1;
 			}
-			if (IsInColdBiomeProcedure.execute(world, x, y, z)) {
-				chance = chance * 2;
-				time = time * ((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("better_tools:sapphire_upgraded_crystallite_items"))) ? 1.5 : 2);
+			if (chance > 0) {
+				if (IsInColdBiomeProcedure.execute(world, x, y, z)) {
+					chance = chance * 2;
+					time = time * ((entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).is(ItemTags.create(new ResourceLocation("better_tools:sapphire_upgraded_crystallite_items"))) ? 1.5 : 2);
+				}
+				if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null) {
+					chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
+				}
 			}
-			if (entity instanceof LivingEntity && ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK) != null && chance > 0) {
-				chance = chance + ((LivingEntity) entity).getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.LUCK).getValue() * 0.05;
-			}
-			if (((LivingEntity) entity).getAttribute(BetterToolsModAttributes.ATTACKFREEZECHANCE.get()).getValue() != chance || ((LivingEntity) entity).getAttribute(BetterToolsModAttributes.ATTACKFREEZETIME.get()).getValue() != time) {
+			if (((LivingEntity) entity).getAttribute(BetterToolsModAttributes.ATTACKFREEZECHANCE.get()).getValue() != chance) {
 				((LivingEntity) entity).getAttribute(BetterToolsModAttributes.ATTACKFREEZECHANCE.get()).removeModifier((new AttributeModifier(UUID.fromString("f84aa605-971d-4d66-b38b-c669ec0138b7"), "", 0, AttributeModifier.Operation.ADDITION)));
 				((LivingEntity) entity).getAttribute(BetterToolsModAttributes.ATTACKFREEZETIME.get()).removeModifier((new AttributeModifier(UUID.fromString("4fb08f53-c1cb-4b83-8d3f-585863b99f2b"), "", 0, AttributeModifier.Operation.ADDITION)));
 				if (chance > 0) {

@@ -8,10 +8,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Display;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.CommandSource;
 
 import net.mcreator.bettertoolsandarmor.init.BetterToolsModParticleTypes;
 import net.mcreator.bettertoolsandarmor.init.BetterToolsModMobEffects;
@@ -23,6 +22,10 @@ public class FrozenEffectParticlesProcedure {
 		if (entity == null)
 			return;
 		Entity display = null;
+		double entityX = 0;
+		double entityY = 0;
+		double entityZ = 0;
+		String frozen_entity = "";
 		if (entity.getRemainingFireTicks() > 0) {
 			if (entity instanceof LivingEntity _entity)
 				_entity.removeEffect(BetterToolsModMobEffects.FROZEN.get());
@@ -40,10 +43,9 @@ public class FrozenEffectParticlesProcedure {
 				if (display instanceof Display.BlockDisplay && display.getPersistentData().getBoolean("freeze_effect")) {
 					{
 						Entity _ent = display;
-						if (!_ent.level().isClientSide() && _ent.getServer() != null) {
-							_ent.getServer().getCommands().performPrefixedCommand(new CommandSourceStack(CommandSource.NULL, _ent.position(), _ent.getRotationVector(), _ent.level() instanceof ServerLevel ? (ServerLevel) _ent.level() : null, 4,
-									_ent.getName().getString(), _ent.getDisplayName(), _ent.level().getServer(), _ent), ("tp @s " + display.getPersistentData().getString("frozen_entity")));
-						}
+						_ent.teleportTo(x, y, z);
+						if (_ent instanceof ServerPlayer _serverPlayer)
+							_serverPlayer.connection.teleport(x, y, z, _ent.getYRot(), _ent.getXRot());
 					}
 					{
 						Entity _ent = display;
